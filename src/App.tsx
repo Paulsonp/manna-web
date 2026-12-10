@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { CONTACT_EMAIL, PLAY_STORE_URL, PROGRAMS, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
+import { CONTACT_EMAIL, PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
 import { statusLine, usePlayer } from './player'
+import { useReveal } from './reveal'
 import { PopularShows } from './shows'
 
 const NAV = [
@@ -98,6 +99,10 @@ export function App() {
   const [active, setActive] = useState('home')
   const [copied, setCopied] = useState(false)
   const [joined, setJoined] = useState(false)
+  const [nowRef, nowIn] = useReveal<HTMLElement>()
+  const [dayRef, dayIn] = useReveal<HTMLElement>()
+  const [aboutRef, aboutIn] = useReveal<HTMLElement>()
+  const [footRef, footIn] = useReveal<HTMLElement>()
 
   useEffect(() => {
     document.documentElement.lang = 'en'
@@ -110,6 +115,11 @@ export function App() {
 
   return (
     <>
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <a className="skip" href="#listen">
         Skip to listen
       </a>
@@ -216,7 +226,7 @@ export function App() {
           </div>
         </section>
 
-        <section className="wrap">
+        <section ref={nowRef} className={`wrap reveal${nowIn ? ' is-in' : ''}`}>
           <article className="now">
             <p className="eyebrow">On Air Now</p>
             <div className="now-body">
@@ -244,7 +254,7 @@ export function App() {
 
         <PopularShows />
 
-        <section className="wrap block" id="schedule">
+        <section ref={dayRef} className={`wrap block reveal${dayIn ? ' is-in' : ''}`} id="schedule">
           <div className="block-head">
             <h2>Today’s Schedule</h2>
             <span>India time</span>
@@ -263,7 +273,7 @@ export function App() {
           </ol>
         </section>
 
-        <section className="wrap block" id="about">
+        <section ref={aboutRef} className={`wrap block reveal${aboutIn ? ' is-in' : ''}`} id="about">
           <div className="connect">
             <div>
               <h2>Stay Connected</h2>
@@ -301,8 +311,8 @@ export function App() {
                 const data = new FormData(event.currentTarget)
                 const email = String(data.get('email') ?? '').trim()
                 const subject = encodeURIComponent('Subscribe to Radio Manna')
-                const body = encodeURIComponent(`Please add me to station news.\n\n${email}`)
-                window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
+                const body = encodeURIComponent(`Please add me to station news.\n\nSubscriber email: ${email}`)
+                window.location.href = `mailto:${SUBSCRIBE_EMAIL}?subject=${subject}&body=${body}`
                 setJoined(true)
               }}
             >
@@ -310,7 +320,7 @@ export function App() {
               <p>Get updates on shows, the day’s word, and prayer.</p>
               {joined ? (
                 <p className="joined">
-                  Your email is ready to send to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                  Your email is ready to send to <a href={`mailto:${SUBSCRIBE_EMAIL}`}>{SUBSCRIBE_EMAIL}</a>.
                 </p>
               ) : (
                 <div className="news-row">
@@ -328,7 +338,7 @@ export function App() {
         </section>
       </main>
 
-      <footer className="foot wrap">
+      <footer ref={footRef} className={`foot wrap reveal${footIn ? ' is-in' : ''}`}>
         <p>© {now.getFullYear()} Radio Manna</p>
         <p>Live 24 hours · a day with the LORD</p>
       </footer>

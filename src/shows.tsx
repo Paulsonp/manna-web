@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { YOUTUBE_CHANNEL_URL } from './config'
+import { useReveal } from './reveal'
 import { formatPublished, type Video } from './youtube'
 
 type Feed = { videos?: Video[] }
@@ -15,6 +16,7 @@ export function PopularShows() {
   const [videos, setVideos] = useState<Video[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'empty'>('loading')
   const [playing, setPlaying] = useState<Video | null>(null)
+  const [sectionRef, shown] = useReveal<HTMLElement>()
 
   useEffect(() => {
     let gone = false
@@ -40,7 +42,7 @@ export function PopularShows() {
   }, [])
 
   return (
-    <section className="wrap block" id="shows">
+    <section ref={sectionRef} className={`wrap block reveal${shown ? ' is-in' : ''}`} id="shows">
       <div className="block-head">
         <h2>Popular Shows</h2>
         <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
