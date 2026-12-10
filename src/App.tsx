@@ -1,0 +1,371 @@
+import { useEffect, useState } from 'react'
+import { CONTACT_EMAIL, PLAY_STORE_URL, PROGRAMS, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
+import { statusLine, usePlayer } from './player'
+import { PopularShows } from './shows'
+
+const NAV = [
+  { id: 'home', label: 'Home' },
+  { id: 'shows', label: 'Shows' },
+  { id: 'schedule', label: 'Schedule' },
+  { id: 'about', label: 'About' },
+]
+
+function useNow() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 20000)
+    return () => window.clearInterval(id)
+  }, [])
+  return now
+}
+
+function IconPlay() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M8.2 5.2v13.6L19.2 12 8.2 5.2z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function IconPause() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M6 5h4.2v14H6V5zm7.8 0H18v14h-4.2V5z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function IconRefresh() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M19 12a7 7 0 1 1-2-4.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M19 4.5V8h-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconMenu({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      {open ? (
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      ) : (
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      )}
+    </svg>
+  )
+}
+
+function Wave({ live }: { live: boolean }) {
+  const heights = [8, 14, 22, 12, 28, 16, 34, 18, 26, 12, 30, 20, 14, 24, 10, 18, 32, 14, 22, 8]
+  return (
+    <div className={live ? 'wave is-live' : 'wave'} aria-hidden="true">
+      {heights.map((height, index) => (
+        <span key={index} style={{ height, animationDelay: `${(index % 6) * 0.08}s` }} />
+      ))}
+    </div>
+  )
+}
+
+function Art({ tone }: { tone: string }) {
+  return (
+    <div className={`art art-${tone}`} aria-hidden="true">
+      <span />
+      <span />
+      <i />
+    </div>
+  )
+}
+
+export function App() {
+  const player = usePlayer()
+  const setTrack = player.setTrack
+  const now = useNow()
+  const clock = istClock(now)
+  const { index, progress } = programState(clock.hour, clock.minute)
+  const current = PROGRAMS[index]
+  const verse = todaysVerse(now)
+  const playing = player.status === 'live' || player.status === 'connecting' || player.status === 'reconnecting'
+  const status = statusLine(player.status, {
+    connecting: 'Connecting…',
+    reconnecting: 'Reconnecting…',
+    onAir: 'On air',
+    paused: 'Paused',
+    error: 'The stream dropped. Press play to join again.',
+    tapToPlay: 'Tap to listen live',
+  })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [active, setActive] = useState('home')
+  const [copied, setCopied] = useState(false)
+  const [joined, setJoined] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.lang = 'en'
+    document.title = 'Radio Manna — Live Christian Radio'
+  }, [])
+
+  useEffect(() => {
+    setTrack({ title: current.title, artist: 'Radio Manna' })
+  }, [current.title, setTrack])
+
+  return (
+    <>
+      <a className="skip" href="#listen">
+        Skip to listen
+      </a>
+      <header className="top">
+        <div className="wrap top-bar">
+          <a className="brand" href="#home" onClick={() => setActive('home')}>
+            <img src="/logo.png" alt="Radio Manna — a day with the Lord" />
+          </a>
+          <nav className="nav" aria-label="Primary">
+            {NAV.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={active === item.id ? 'page' : undefined}
+                onClick={() => setActive(item.id)}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="top-actions">
+            <a className="btn btn-pink" href={PLAY_STORE_URL} target="_blank" rel="noreferrer">
+              Download App
+            </a>
+            <button
+              className="menu-btn"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close menu' : 'Menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <IconMenu open={menuOpen} />
+            </button>
+          </div>
+        </div>
+        {menuOpen ? (
+          <nav className="drawer wrap" aria-label="Menu">
+            {NAV.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => {
+                  setActive(item.id)
+                  setMenuOpen(false)
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        ) : null}
+      </header>
+
+      <main>
+        <section className="hero wrap" id="home">
+          <div className="hero-copy" id="listen">
+            <h1>
+              Live Radio.
+              <span>A day with the LORD.</span>
+            </h1>
+            <p className="lede">Malayalam Christian radio, on air day and night</p>
+            <p className="freq">24/7</p>
+            <div className="hero-actions">
+              <button className="btn btn-pink" type="button" onClick={player.toggle}>
+                {playing ? <IconPause /> : <IconPlay />}
+                {playing ? 'Pause' : 'Play Live'}
+              </button>
+              <button className="icon-round" type="button" aria-label="Reconnect stream" onClick={player.restart}>
+                <IconRefresh />
+              </button>
+              <label className="vol">
+                <span className="sr">Volume</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={player.muted ? 0 : player.volume}
+                  onChange={(event) => player.setVolume(Number(event.target.value))}
+                />
+              </label>
+            </div>
+            <p className={`hint${player.status === 'error' ? ' is-error' : ''}`} role="status">
+              {status}
+              <span> · {clock.time} IST</span>
+            </p>
+          </div>
+
+          <div className="dial-wrap">
+            <div className={playing ? 'dial is-on' : 'dial'}>
+              <div className="halo" />
+              <div className="face">
+                <span className="badge">{playing ? 'ON AIR' : '24/7'}</span>
+                <strong>Live</strong>
+                <Wave live={player.status === 'live'} />
+                <em>
+                  Radio Manna<span>*</span>
+                </em>
+              </div>
+              <button className="dial-play" type="button" onClick={player.toggle} aria-pressed={playing} aria-label={playing ? 'Pause' : 'Play'}>
+                {playing ? <IconPause /> : <IconPlay />}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap">
+          <article className="now">
+            <p className="eyebrow">On Air Now</p>
+            <div className="now-body">
+              <Art tone={current.tone} />
+              <div className="now-copy">
+                <h2>{current.title}</h2>
+                <p className="hosts">Radio Manna · Live</p>
+                <p className="slot">{current.slot}</p>
+                <p className="detail">{current.detail}</p>
+                <p className="verse">
+                  {verse.text} <cite>{verse.ref}</cite>
+                </p>
+                <div className="now-actions">
+                  <a className="btn btn-ghost" href="#schedule" onClick={() => setActive('schedule')}>
+                    View Schedule
+                  </a>
+                  <span className="meter" aria-hidden="true">
+                    <i style={{ width: `${Math.round(progress * 100)}%` }} />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <PopularShows />
+
+        <section className="wrap block" id="schedule">
+          <div className="block-head">
+            <h2>Today’s Schedule</h2>
+            <span>India time</span>
+          </div>
+          <ol className="day">
+            {PROGRAMS.map((show, showIndex) => (
+              <li key={show.id} className={showIndex === index ? 'is-now' : undefined} aria-current={showIndex === index ? 'true' : undefined}>
+                <Art tone={show.tone} />
+                <div>
+                  <h3>{show.title}</h3>
+                  <p>{show.slot}</p>
+                </div>
+                {showIndex === index ? <b>Now</b> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="wrap block" id="about">
+          <div className="connect">
+            <div>
+              <h2>Stay Connected</h2>
+              <p>A day with the LORD. Worship, the Word, and prayer — left on while the day goes by.</p>
+              <div className="socials">
+                <a href={YOUTUBE_CHANNEL_URL} aria-label="Radio Manna on YouTube" target="_blank" rel="noreferrer">
+                  <YouTubeIcon />
+                </a>
+                <a href={`mailto:${CONTACT_EMAIL}`} aria-label="Email the station">
+                  <MailIcon />
+                </a>
+                <button
+                  type="button"
+                  aria-label={copied ? 'Link copied' : 'Copy station link'}
+                  onClick={() => {
+                    const done = () => {
+                      setCopied(true)
+                      window.setTimeout(() => setCopied(false), 1600)
+                    }
+                    if (navigator.clipboard?.writeText) {
+                      void navigator.clipboard.writeText(location.href).then(done).catch(done)
+                    } else {
+                      done()
+                    }
+                  }}
+                >
+                  <ShareIcon />
+                </button>
+              </div>
+            </div>
+            <form
+              className="news"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const data = new FormData(event.currentTarget)
+                const email = String(data.get('email') ?? '').trim()
+                const subject = encodeURIComponent('Subscribe to Radio Manna')
+                const body = encodeURIComponent(`Please add me to station news.\n\n${email}`)
+                window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
+                setJoined(true)
+              }}
+            >
+              <h2>Subscribe to our newsletter</h2>
+              <p>Get updates on shows, the day’s word, and prayer.</p>
+              {joined ? (
+                <p className="joined">
+                  Your email is ready to send to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                </p>
+              ) : (
+                <div className="news-row">
+                  <label className="sr" htmlFor="email">
+                    Email
+                  </label>
+                  <input id="email" name="email" type="email" required placeholder="Enter your email" autoComplete="email" />
+                  <button className="btn btn-pink" type="submit">
+                    Subscribe
+                  </button>
+                </div>
+              )}
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer className="foot wrap">
+        <p>© {now.getFullYear()} Radio Manna</p>
+        <p>Live 24 hours · a day with the LORD</p>
+      </footer>
+    </>
+  )
+}
+
+function YouTubeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M22 12.2s0-3.2-.4-4.6c-.2-.9-.9-1.6-1.8-1.8C18.2 5.4 12 5.4 12 5.4s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 9 2 12.2 2 12.2s0 3.2.4 4.6c.2.9.9 1.6 1.8 1.8 1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.4.4-4.6.4-4.6z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path d="M10.2 9.4v5.6L15.4 12l-5.2-2.6z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="17" cy="6.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="17" cy="17.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 11.2 14.8 7.4M8 12.8l6.8 3.6" stroke="currentColor" strokeWidth="1.7" />
+    </svg>
+  )
+}
