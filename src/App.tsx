@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CONTACT_EMAIL, PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
 import { statusLine, usePlayer } from './player'
 import { useReveal } from './reveal'
@@ -32,6 +32,25 @@ function IconPause() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path d="M6 5h4.2v14H6V5zm7.8 0H18v14h-4.2V5z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function IconVolume({ muted, low }: { muted: boolean; low: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M4 9.5h3.2L11.2 6v12L7.2 14.5H4v-5z" fill="currentColor" />
+      {muted ? (
+        <path d="M15.2 9.4l4.6 4.6M19.8 9.4l-4.6 4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      ) : (
+        <path
+          d={low ? 'M15 9.2a4 4 0 0 1 0 5.6' : 'M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.5 7.5 0 0 1 0 10.8'}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      )}
     </svg>
   )
 }
@@ -103,6 +122,10 @@ export function App() {
   const [dayRef, dayIn] = useReveal<HTMLElement>()
   const [aboutRef, aboutIn] = useReveal<HTMLElement>()
   const [footRef, footIn] = useReveal<HTMLElement>()
+  const heroRef = useRef<HTMLElement>(null)
+  const [docked, setDocked] = useState(false)
+  const quiet = player.muted || player.volume === 0
+  const low = !player.muted && player.volume > 0 && player.volume < 0.5
 
   useEffect(() => {
     document.documentElement.lang = 'en'
@@ -112,6 +135,14 @@ export function App() {
   useEffect(() => {
     setTrack({ title: current.title, artist: 'Radio Manna' })
   }, [current.title, setTrack])
+
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero) return
+    const observer = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting), { threshold: 0.12 })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <>
@@ -174,7 +205,7 @@ export function App() {
       </header>
 
       <main>
-        <section className="hero wrap" id="home">
+        <section ref={heroRef} className="hero wrap" id="home">
           <div className="hero-copy" id="listen">
             <h1>
               Live Radio.
@@ -190,17 +221,27 @@ export function App() {
               <button className="icon-round" type="button" aria-label="Reconnect stream" onClick={player.restart}>
                 <IconRefresh />
               </button>
-              <label className="vol">
-                <span className="sr">Volume</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={player.muted ? 0 : player.volume}
-                  onChange={(event) => player.setVolume(Number(event.target.value))}
-                />
-              </label>
+              <div className="vol">
+                <button
+                  className="vol-btn"
+                  type="button"
+                  aria-label={player.muted || player.volume === 0 ? 'Unmute' : 'Mute'}
+                  onClick={player.toggleMute}
+                >
+                  <IconVolume muted={quiet} low={low} />
+                </button>
+                <label>
+                  <span className="sr">Volume</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={player.muted ? 0 : player.volume}
+                    onChange={(event) => player.setVolume(Number(event.target.value))}
+                  />
+                </label>
+              </div>
             </div>
             <p className={`hint${player.status === 'error' ? ' is-error' : ''}`} role="status">
               {status}
@@ -342,6 +383,40 @@ export function App() {
         <p>© {now.getFullYear()} Radio Manna</p>
         <p>Live 24 hours · a day with the LORD</p>
       </footer>
+
+      <aside className={`mini${docked ? ' is-in' : ''}${playing ? ' is-live' : ''}`} aria-label="Mini player" inert={!docked}>
+        <a className="mini-meta" href="#listen">
+          <span className="mini-bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="mini-copy">
+            <strong>Radio Manna</strong>
+            <span>{current.title}</span>
+          </span>
+        </a>
+        <button className="mini-play" type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={player.toggle}>
+          {playing ? <IconPause /> : <IconPlay />}
+        </button>
+        <div className="vol">
+          <button className="vol-btn" type="button" aria-label={quiet ? 'Unmute' : 'Mute'} onClick={player.toggleMute}>
+            <IconVolume muted={quiet} low={low} />
+          </button>
+          <label>
+            <span className="sr">Volume</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={player.muted ? 0 : player.volume}
+              onChange={(event) => player.setVolume(Number(event.target.value))}
+            />
+          </label>
+        </div>
+      </aside>
     </>
   )
 }
