@@ -70,7 +70,7 @@ export function PopularShows() {
       ) : null}
       {state === 'ready' ? (
         <div className="shows">
-          {videos.map((video) => (
+          {videos.slice(0, 4).map((video) => (
             <button
               className={playing?.id === video.id ? 'show is-on' : 'show'}
               type="button"

@@ -18,7 +18,7 @@ async function payload(): Promise<Payload> {
   const body: Payload = {
     channel: 'Radio Manna',
     url: YOUTUBE_CHANNEL_URL,
-    videos: parseFeed(await response.text()).slice(0, 8),
+    videos: parseFeed(await response.text()).slice(0, 4),
   }
   cache = { at: Date.now(), body }
   return body

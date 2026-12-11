@@ -1,4 +1,3 @@
-export const CONTACT_EMAIL = 'prayer@radiomanna.com'
 export const SUBSCRIBE_EMAIL = 'abdielministry@gmail.com'
 export const STREAM_URL = 'https://gains.reviveradio.net/proxy/radiomanna/stream'
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.wisdomstack.manna'

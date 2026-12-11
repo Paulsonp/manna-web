@@ -10,7 +10,7 @@ export async function onRequest() {
     const body = {
       channel: 'Radio Manna',
       url: YOUTUBE_CHANNEL_URL,
-      videos: parseFeed(await response.text()).slice(0, 8),
+      videos: parseFeed(await response.text()).slice(0, 4),
     }
     return Response.json(body, {
       headers: { 'Cache-Control': 'public, max-age=600' },

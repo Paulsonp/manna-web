@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CONTACT_EMAIL, PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
+import { PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
 import { statusLine, usePlayer } from './player'
 import { useReveal } from './reveal'
 import { PopularShows } from './shows'
@@ -116,7 +116,6 @@ export function App() {
   })
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('home')
-  const [copied, setCopied] = useState(false)
   const [joined, setJoined] = useState(false)
   const [nowRef, nowIn] = useReveal<HTMLElement>()
   const [dayRef, dayIn] = useReveal<HTMLElement>()
@@ -254,11 +253,9 @@ export function App() {
               <div className="halo" />
               <div className="face">
                 <span className="badge">{playing ? 'ON AIR' : '24/7'}</span>
+                <img className="face-logo" src="/icon-512.png" alt="" />
                 <strong>Live</strong>
                 <Wave live={player.status === 'live'} />
-                <em>
-                  Radio Manna<span>*</span>
-                </em>
               </div>
               <button className="dial-play" type="button" onClick={player.toggle} aria-pressed={playing} aria-label={playing ? 'Pause' : 'Play'}>
                 {playing ? <IconPause /> : <IconPlay />}
@@ -298,7 +295,7 @@ export function App() {
         <section ref={dayRef} className={`wrap block reveal${dayIn ? ' is-in' : ''}`} id="schedule">
           <div className="block-head">
             <h2>Today’s Schedule</h2>
-            <span>India time</span>
+            {/* <span>India time</span> */}
           </div>
           <ol className="day">
             {PROGRAMS.map((show, showIndex) => (
@@ -316,35 +313,27 @@ export function App() {
 
         <section ref={aboutRef} className={`wrap block reveal${aboutIn ? ' is-in' : ''}`} id="about">
           <div className="connect">
-            <div>
-              <h2>Stay Connected</h2>
-              <p>A day with the LORD. Worship, the Word, and prayer — left on while the day goes by.</p>
-              <div className="socials">
-                <a href={YOUTUBE_CHANNEL_URL} aria-label="Radio Manna on YouTube" target="_blank" rel="noreferrer">
-                  <YouTubeIcon />
-                </a>
-                <a href={`mailto:${CONTACT_EMAIL}`} aria-label="Email the station">
-                  <MailIcon />
-                </a>
-                <button
-                  type="button"
-                  aria-label={copied ? 'Link copied' : 'Copy station link'}
-                  onClick={() => {
-                    const done = () => {
-                      setCopied(true)
-                      window.setTimeout(() => setCopied(false), 1600)
-                    }
-                    if (navigator.clipboard?.writeText) {
-                      void navigator.clipboard.writeText(location.href).then(done).catch(done)
-                    } else {
-                      done()
-                    }
-                  }}
-                >
-                  <ShareIcon />
-                </button>
-              </div>
+            <div className="about-copy">
+              <h2>About Us</h2>
+              <p>Warm greeting from Manna Broadcasting Network</p>
+              <p>
+                To proclaim the written Word (Bible) and the incarnated Word (Christ) 24/7. This has been planned to
+                cater the needs of all age groups with the participation of our believers around the world. You will be
+                able to watch a variety of spiritual programmes, round the clock!
+              </p>
+              <p>
+                We're dedicated to building the best possible bible based programs and we'd love to hear your thoughts
+                on how Radio Manna can be improved. We invite programs of all kind along with your earnest prayer and
+                promotion of Radio Manna. You can use our official email id given below to pass along any suggestions
+                or comments to the Radio Manna team.
+              </p>
+              <p className="about-sign">
+                Sincerely,
+                <br />
+                Manna Broadcasting Network
+              </p>
             </div>
+            <div className="news-col">
             <form
               className="news"
               onSubmit={(event) => {
@@ -375,6 +364,24 @@ export function App() {
                 </div>
               )}
             </form>
+            <div className="socials">
+              <a href="https://x.com/Radiomannalive" aria-label="Radio Manna on X" target="_blank" rel="noreferrer">
+                <XIcon />
+              </a>
+              <a href="https://www.facebook.com/radiomannaonline/" aria-label="Radio Manna on Facebook" target="_blank" rel="noreferrer">
+                <FacebookIcon />
+              </a>
+              <a href="https://www.tumblr.com/dashboard/following" aria-label="Radio Manna on Tumblr" target="_blank" rel="noreferrer">
+                <TumblrIcon />
+              </a>
+              <a href={YOUTUBE_CHANNEL_URL} aria-label="Radio Manna on YouTube" target="_blank" rel="noreferrer">
+                <YouTubeIcon />
+              </a>
+            </div>
+            {/* <a className="social-mail" href={`mailto:${SUBSCRIBE_EMAIL}`}>
+              {SUBSCRIBE_EMAIL}
+            </a> */}
+            </div>
           </div>
         </section>
       </main>
@@ -435,22 +442,26 @@ function YouTubeIcon() {
   )
 }
 
-function MailIcon() {
+function XIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.7" />
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M4 4l6.7 8.8L4.3 20H6.6l4.7-5.4L15.4 20H20l-7-9.2L19.4 4h-2.3l-4.3 5L8.6 4H4z" fill="currentColor" />
     </svg>
   )
 }
 
-function ShareIcon() {
+function FacebookIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <circle cx="17" cy="6.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <circle cx="17" cy="17.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M8 11.2 14.8 7.4M8 12.8l6.8 3.6" stroke="currentColor" strokeWidth="1.7" />
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M14.2 20v-7.1h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4H17V4.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.1H9v2.8h2.4V20h2.8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function TumblrIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M14.6 20.2c-2.4 0-3.4-1.7-3.4-3.4V11H9V8.4c2.2-.6 2.8-2.6 2.9-3.6h2.4v3.3h2.8V11h-2.8v5.2c0 .8.4 1.2 1.1 1.2.4 0 .8-.1 1.1-.2l.6 2.2c-.6.4-1.5.8-2.5.8z" fill="currentColor" />
     </svg>
   )
 }
