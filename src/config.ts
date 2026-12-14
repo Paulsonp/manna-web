@@ -10,9 +10,9 @@ export const PROGRAMS = [
   { id: 'morning', start: 7, title: 'The Word of God', slot: '7:00 AM – 9:00 AM', detail: 'The Word of God for the morning.', tone: 'worship' },
   { id: 'bread', start: 9, title: 'Daily Bread', slot: '9:00 AM – 12:00 PM', detail: 'A short, unhurried time in the Word.', tone: 'bread' },
   { id: 'noon', start: 12, title: 'Noon Prayer', slot: '12:00 PM – 3:00 PM', detail: 'A still moment in the middle of the day.', tone: 'noon' },
-  { id: 'stories', start: 15, title: 'Stories of Grace', slot: '3:00 PM – 6:00 PM', detail: 'Testimonies of what God has done.', tone: 'grace' },
-  { id: 'evening', start: 18, title: 'Evening News', slot: '6:00 PM – 9:00 PM', detail: 'Praise to carry home.', tone: 'evening' },
-  { id: 'nightword', start: 21, title: 'Word for the Night', slot: '9:00 PM – 11:00 PM', detail: 'A closing word before rest.', tone: 'word' },
+  { id: 'stories', start: 15, title: 'Kids Hour', slot: '3:00 PM – 6:00 PM', detail: 'Testimonies of what God has done.', tone: 'grace' },
+  { id: 'evening', start: 18, title: 'Gospel Hour', slot: '6:00 PM – 9:00 PM', detail: 'Praise to carry home.', tone: 'evening' },
+  { id: 'nightword', start: 21, title: 'Bible Study', slot: '9:00 PM – 11:00 PM', detail: 'A closing word before rest.', tone: 'word' },
   { id: 'watch', start: 23, title: 'English Programs', slot: '11:00 PM – 5:00 AM', detail: 'Worship continues through the night.', tone: 'night' },
 ] as const
 
