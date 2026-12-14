@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, programState, todaysVerse } from './config'
+import { PLAY_STORE_URL, PROGRAMS, SUBSCRIBE_EMAIL, YOUTUBE_CHANNEL_URL, istClock, localClock, localSlot, programState, todaysVerse } from './config'
 import { statusLine, usePlayer } from './player'
 import { useReveal } from './reveal'
 import { PopularShows } from './shows'
@@ -119,6 +119,7 @@ export function App() {
   const setTrack = player.setTrack
   const now = useNow()
   const clock = istClock(now)
+  const place = localClock(now)
   const { index, progress } = programState(clock.hour, clock.minute)
   const current = PROGRAMS[index]
   const verse = todaysVerse(now)
@@ -261,7 +262,10 @@ export function App() {
             </div>
             <p className={`hint${player.status === 'error' ? ' is-error' : ''}`} role="status">
               {status}
-              <span> · {clock.time} IST</span>
+              <span>
+                {' '}
+                · {place.time} {place.zone}
+              </span>
             </p>
           </div>
 
@@ -289,7 +293,7 @@ export function App() {
               <div className="now-copy">
                 <h2>{current.title}</h2>
                 <p className="hosts">Radio Manna · Live</p>
-                <p className="slot">{current.slot}</p>
+                <p className="slot">{localSlot(current.start, PROGRAMS[(index + 1) % PROGRAMS.length].start, now)}</p>
                 <p className="detail">{current.detail}</p>
                 <p className="verse">
                   {verse.text} <cite>{verse.ref}</cite>
@@ -312,7 +316,7 @@ export function App() {
         <section ref={dayRef} className={`wrap block reveal${dayIn ? ' is-in' : ''}`} id="schedule">
           <div className="block-head">
             <h2>Today’s Schedule</h2>
-            {/* <span>India time</span> */}
+            <span>{place.zone}</span>
           </div>
           <ol className="day">
             {PROGRAMS.map((show, showIndex) => (
@@ -320,7 +324,7 @@ export function App() {
                 <Art tone={show.tone} />
                 <div>
                   <h3>{show.title}</h3>
-                  <p>{show.slot}</p>
+                  <p>{localSlot(show.start, PROGRAMS[(showIndex + 1) % PROGRAMS.length].start, now)}</p>
                 </div>
                 {showIndex === index ? <b>Now</b> : null}
               </li>
