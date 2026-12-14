@@ -270,7 +270,7 @@ export function App() {
               <div className="halo" />
               <div className="face">
                 <span className="badge">{playing ? 'ON AIR' : '24/7'}</span>
-                <img className="face-logo" src="/icon-512.png" alt="" />
+                <img className="face-logo" src="/logo.png" alt="Radio Manna — a day with the Lord" />
                 <strong>Live</strong>
                 <Wave live={player.status === 'live'} />
               </div>
