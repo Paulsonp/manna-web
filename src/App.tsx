@@ -87,7 +87,24 @@ function Wave({ live }: { live: boolean }) {
   )
 }
 
+const ART: Record<string, string> = {
+  dawn: '/good-morning.jpg',
+  worship: '/word-of-god.jpg',
+  night: '/english-programs.jpg',
+  word: '/word-for-the-night.jpg',
+  evening: '/evening-news.jpg',
+  grace: '/stories-of-grace.jpg',
+}
+
 function Art({ tone }: { tone: string }) {
+  const src = ART[tone]
+  if (src) {
+    return (
+      <div className="art art-photo" aria-hidden="true">
+        <img src={src} alt="" />
+      </div>
+    )
+  }
   return (
     <div className={`art art-${tone}`} aria-hidden="true">
       <span />
@@ -365,16 +382,22 @@ export function App() {
               )}
             </form>
             <div className="socials">
-              <a href="https://x.com/Radiomannalive" aria-label="Radio Manna on X" target="_blank" rel="noreferrer">
+              <a className="is-x" href="https://x.com/Radiomannalive" aria-label="Radio Manna on X" target="_blank" rel="noreferrer">
                 <XIcon />
               </a>
-              <a href="https://www.facebook.com/radiomannaonline/" aria-label="Radio Manna on Facebook" target="_blank" rel="noreferrer">
+              <a className="is-facebook" href="https://www.facebook.com/radiomannaonline/" aria-label="Radio Manna on Facebook" target="_blank" rel="noreferrer">
                 <FacebookIcon />
               </a>
-              <a href="https://www.tumblr.com/dashboard/following" aria-label="Radio Manna on Tumblr" target="_blank" rel="noreferrer">
+              <a className="is-instagram" href="https://www.instagram.com/radiomannalive/" aria-label="Radio Manna on Instagram" target="_blank" rel="noreferrer">
+                <InstagramIcon />
+              </a>
+              <a className="is-threads" href="https://www.threads.com/@radiomannalive" aria-label="Radio Manna on Threads" target="_blank" rel="noreferrer">
+                <ThreadsIcon />
+              </a>
+              <a className="is-tumblr" href="https://www.tumblr.com/dashboard/following" aria-label="Radio Manna on Tumblr" target="_blank" rel="noreferrer">
                 <TumblrIcon />
               </a>
-              <a href={YOUTUBE_CHANNEL_URL} aria-label="Radio Manna on YouTube" target="_blank" rel="noreferrer">
+              <a className="is-youtube" href={YOUTUBE_CHANNEL_URL} aria-label="Radio Manna on YouTube" target="_blank" rel="noreferrer">
                 <YouTubeIcon />
               </a>
             </div>
@@ -454,6 +477,27 @@ function FacebookIcon() {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
       <path d="M14.2 20v-7.1h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4H17V4.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.1H9v2.8h2.4V20h2.8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17.2" cy="6.8" r="1.05" fill="currentColor" />
+    </svg>
+  )
+}
+
+function ThreadsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm-1.782-9.06c-.353.286-.55.678-.54 1.078.01.374.188.668.5.83.42.218.96.216 1.48-.005.696-.295 1.156-.88 1.332-1.695-.51-.085-1.056-.12-1.62-.108-.49.012-.9.08-1.152.2Z"
+      />
     </svg>
   )
 }
