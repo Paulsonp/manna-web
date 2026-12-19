@@ -255,6 +255,7 @@ export function App() {
                     max={1}
                     step={0.01}
                     value={player.muted ? 0 : player.volume}
+                    onInput={(event) => player.setVolume(Number(event.currentTarget.value))}
                     onChange={(event) => player.setVolume(Number(event.target.value))}
                   />
                 </label>
@@ -446,6 +447,7 @@ export function App() {
               max={1}
               step={0.01}
               value={player.muted ? 0 : player.volume}
+              onInput={(event) => player.setVolume(Number(event.currentTarget.value))}
               onChange={(event) => player.setVolume(Number(event.target.value))}
             />
           </label>

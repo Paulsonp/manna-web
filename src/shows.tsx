@@ -60,7 +60,17 @@ export function PopularShows() {
           />
         </div>
       ) : null}
-      {state === 'loading' ? <p className="shows-note">Loading the latest videos…</p> : null}
+      {state === 'loading' ? (
+        <div className="shows" aria-busy="true" aria-label="Loading the latest videos">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div className="show skeleton" key={index}>
+              <span className="thumb" />
+              <span className="bone bone-title" />
+              <span className="bone bone-date" />
+            </div>
+          ))}
+        </div>
+      ) : null}
       {state === 'empty' ? (
         <p className="shows-note">
           <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">

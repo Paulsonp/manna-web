@@ -28,6 +28,14 @@ type PlayerApi = {
 const VOLUME_KEY = 'radiomanna-volume'
 const Ctx = createContext<PlayerApi | null>(null)
 
+function volumeLocked(audio: HTMLAudioElement) {
+  const current = audio.volume
+  audio.volume = 0.37
+  const locked = Math.abs(audio.volume - 0.37) > 0.01
+  audio.volume = current
+  return locked
+}
+
 function readVolume() {
   try {
     const raw = localStorage.getItem(VOLUME_KEY)
@@ -55,6 +63,8 @@ export function PlayerProvider({ streamUrl, children }: { streamUrl: string; chi
   const streamRef = useRef(streamUrl)
   streamRef.current = streamUrl
   const engine = useRef<Engine>({ start: () => undefined, stop: () => undefined, sync: () => undefined })
+  const audioContext = useRef<AudioContext | null>(null)
+  const gainNode = useRef<GainNode | null>(null)
 
   const [status, setStatus] = useState<PlayerStatus>('idle')
   const [muted, setMuted] = useState(false)
@@ -80,7 +90,35 @@ export function PlayerProvider({ streamUrl, children }: { streamUrl: string; chi
     }
 
     const applyVolume = () => {
-      audio.volume = mutedRef.current ? 0 : volumeRef.current
+      const level = mutedRef.current ? 0 : volumeRef.current
+      if (gainNode.current) {
+        gainNode.current.gain.value = level
+        audio.muted = false
+        audio.volume = 1
+        return
+      }
+      audio.volume = level
+      audio.muted = level === 0
+    }
+
+    const connectGain = async () => {
+      if (gainNode.current || !volumeLocked(audio)) return
+      const AudioCtx = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!AudioCtx) return
+      try {
+        audio.crossOrigin = 'anonymous'
+        const context = new AudioCtx()
+        const source = context.createMediaElementSource(audio)
+        const gain = context.createGain()
+        source.connect(gain)
+        gain.connect(context.destination)
+        audioContext.current = context
+        gainNode.current = gain
+        applyVolume()
+      } catch {
+        audio.removeAttribute('crossorigin')
+        gainNode.current = null
+      }
     }
 
     const syncSession = (playback: MediaSessionPlaybackState) => {
@@ -134,6 +172,14 @@ export function PlayerProvider({ streamUrl, children }: { streamUrl: string; chi
       started.current = true
       setStatus(retry.current > 0 ? 'reconnecting' : 'connecting')
       clearTimer()
+      await connectGain()
+      if (audioContext.current?.state === 'suspended') {
+        try {
+          await audioContext.current.resume()
+        } catch {
+          /* play() still runs */
+        }
+      }
       audio.src = streamRef.current
       applyVolume()
       syncSession('playing')
@@ -198,7 +244,15 @@ export function PlayerProvider({ streamUrl, children }: { streamUrl: string; chi
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    audio.volume = muted ? 0 : volume
+    const level = muted ? 0 : volume
+    if (gainNode.current) {
+      gainNode.current.gain.value = level
+      audio.muted = false
+      audio.volume = 1
+    } else {
+      audio.volume = level
+      audio.muted = level === 0
+    }
   }, [muted, volume])
 
   useEffect(() => {
