@@ -276,7 +276,7 @@ export function App() {
               <div className="face">
                 <span className="badge">{playing ? 'ON AIR' : '24/7'}</span>
                 <img className="face-logo" src="/logo.png" alt="Radio Manna — a day with the Lord" />
-                <strong>Live</strong>
+                {/* <strong>Live</strong> */}
                 <Wave live={player.status === 'live'} />
               </div>
               <button className="dial-play" type="button" onClick={player.toggle} aria-pressed={playing} aria-label={playing ? 'Pause' : 'Play'}>
